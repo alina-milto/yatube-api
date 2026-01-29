@@ -1,13 +1,20 @@
 from django.shortcuts import get_object_or_404
-from posts.models import Comment, Follow, Group, Post
 from rest_framework import filters, mixins, viewsets
-from rest_framework.permissions import (IsAuthenticated,
-                                        IsAuthenticatedOrReadOnly)
+from rest_framework.permissions import (
+    IsAuthenticated,
+    IsAuthenticatedOrReadOnly,
+)
+
+from posts.models import Comment, Follow, Group, Post
 
 from .pagination import CustomPagination
 from .permissions import IsAuthorOrReadOnly
-from .serializers import (CommentSerializer, FollowSerializer, GroupSerializer,
-                          PostSerializer)
+from .serializers import (
+    CommentSerializer,
+    FollowSerializer,
+    GroupSerializer,
+    PostSerializer,
+)
 
 
 class GroupViewSet(viewsets.ReadOnlyModelViewSet):
@@ -48,7 +55,7 @@ class FollowViewSet(
 ):
     serializer_class = FollowSerializer
     permission_classes = (IsAuthenticated,)
-    search_fields = ('following__username',)
+    search_fields = ("following__username",)
     filter_backends = (filters.SearchFilter,)
 
     def get_queryset(self):
