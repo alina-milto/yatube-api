@@ -6,7 +6,6 @@ from rest_framework.permissions import (
 )
 
 from posts.models import Comment, Follow, Group, Post
-
 from .pagination import CustomPagination
 from .permissions import IsAuthorOrReadOnly
 from .serializers import (
@@ -37,7 +36,7 @@ class CommentViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly)
 
     def get_post(self):
-        return get_object_or_404(Post, id=self.kwargs["post_id"])
+        return get_object_or_404(Post, id=self.kwargs["post_pk"])
 
     def get_queryset(self):
         post = self.get_post()
