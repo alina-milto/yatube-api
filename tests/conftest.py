@@ -1,42 +1,60 @@
-import os
-import sys
+"""Shared fixtures for the Yatube API tests."""
+import pytest
+from django.contrib.auth import get_user_model
+from rest_framework.test import APIClient
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+from posts.models import Comment, Group, Post
 
-root_dir_content = os.listdir(BASE_DIR)
-PROJECT_DIR_NAME = "yatube_api"
+User = get_user_model()
 
-if PROJECT_DIR_NAME not in root_dir_content or not os.path.isdir(
-    os.path.join(BASE_DIR, PROJECT_DIR_NAME)
-):
-    assert False, (
-        f"В директории `{BASE_DIR}` не найдена папка c проектом "
-        f"`{PROJECT_DIR_NAME}`. Убедитесь, что у вас верная структура проекта."
+
+@pytest.fixture(autouse=True)
+def media_root(settings, tmp_path):
+    """Save uploaded images to a temporary folder."""
+    settings.MEDIA_ROOT = tmp_path
+
+
+@pytest.fixture
+def author():
+    return User.objects.create_user(username="author", password="Pass-1234")
+
+
+@pytest.fixture
+def reader():
+    return User.objects.create_user(username="reader", password="Pass-1234")
+
+
+@pytest.fixture
+def anon_client():
+    return APIClient()
+
+
+@pytest.fixture
+def author_client(author):
+    client = APIClient()
+    client.force_authenticate(author)
+    return client
+
+
+@pytest.fixture
+def reader_client(reader):
+    client = APIClient()
+    client.force_authenticate(reader)
+    return client
+
+
+@pytest.fixture
+def group():
+    return Group.objects.create(
+        title="Cats", slug="cats", description="All about cats"
     )
 
-MANAGE_PATH = os.path.join(BASE_DIR, PROJECT_DIR_NAME)
-project_dir_content = os.listdir(MANAGE_PATH)
-FILENAME = "manage.py"
 
-if FILENAME not in project_dir_content:
-    assert False, (
-        f"В директории `{MANAGE_PATH}` не найден файл `{FILENAME}`. "
-        "Убедитесь, что у вас верная структура проекта."
-    )
+@pytest.fixture
+def post(author, group):
+    return Post.objects.create(text="First post", author=author, group=group)
 
-pytest_plugins = [
-    "tests.fixtures.fixture_user",
-    "tests.fixtures.fixture_data",
-]
 
-# test .md
-default_md = "# api_final\napi final\n"
-filename = "README.md"
-assert (
-    filename in root_dir_content
-), f"В корне проекта не найден файл `{filename}.`"
-
-with open(filename, "r", errors="ignore") as f:
-    file = f.read()
-    assert file != default_md, f"Не забудьте оформить `{filename}.`"
+@pytest.fixture
+def comment(author, post):
+    return Comment.objects.create(text="Nice!", author=author, post=post)
