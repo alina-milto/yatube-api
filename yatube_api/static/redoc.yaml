@@ -1,25 +1,25 @@
 openapi: 3.0.2
 info:
-  title: Документация к API проекта Yatube
+  title: API documentation for Yatube
   version: v1
 paths:
   /api/v1/posts/:
     get:
-      operationId: Получение публикаций
+      operationId: Get posts
       description: >-
-        Получить список всех публикаций. При указании параметров limit и offset
-        выдача должна работать с пагинацией.
+        Get all posts. If `limit` or `offset` is passed, the results are
+        paginated.
       parameters:
         - name: limit
           required: false
           in: query
-          description: Количество публикаций на страницу
+          description: Number of posts per page
           schema:
             type: integer
         - name: offset
           required: false
           in: query
-          description: Номер страницы после которой начинать выдачу
+          description: Number of posts to skip
           schema:
             type: integer
       responses:
@@ -31,7 +31,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/GetPost'
               examples:
-                Ответ с пагинацией:
+                Paginated response:
                   value:
                     count: 123
                     next: http://api.example.org/accounts/?offset=400&limit=100
@@ -44,14 +44,13 @@ paths:
                         pub_date: 2021-10-14T20:41:29.648Z
                         image: string
                         group: 0            
-          description: Удачное выполнение запроса без пагинации
+          description: Successful request without pagination
       tags:
         - api
     post:
-      operationId: Создание публикации
+      operationId: Create a post
       description: >-
-        Добавление новой публикации в коллекцию публикаций. Анонимные запросы
-        запрещены.
+        Create a new post. Anonymous requests are not allowed.
       parameters: []
       requestBody:
         content:
@@ -70,7 +69,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -78,27 +77,27 @@ paths:
                 '400':
                   value:
                     text:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
       tags:
         - api
   '/api/v1/posts/{id}/':
     get:
-      operationId: Получение публикации
-      description: Получение публикации по id.
+      operationId: Get a post
+      description: Get a post by id.
       parameters:
         - name: id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
       responses:
@@ -107,27 +106,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
-          description: Удачное выполнение запроса
+          description: Successful request
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
-          description: Попытка запроса несуществующей публикации
+                    detail: Not found.
+          description: The post does not exist
       tags:
         - api
     put:
-      operationId: Обновление публикации
+      operationId: Update a post
       description: >-
-        Обновление публикации по id. Обновить публикацию может только автор
-        публикации. Анонимные запросы запрещены.
+        Update a post by id. Only the author of the post can update it.
+        Anonymous requests are not allowed.
       parameters:
         - name: id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
       requestBody:
@@ -147,7 +146,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -155,44 +154,44 @@ paths:
                 '400':
                   value:
                     text:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '403':
           content:
             application/json:
               examples:
                 '403':
                   value:
-                    detail: У вас недостаточно прав для выполнения данного действия.
-          description: Попытка изменения чужого контента
+                    detail: You do not have permission to perform this action.
+          description: Attempt to change another user's content
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
-          description: Попытка изменения несуществующей публикации
+                    detail: Not found.
+          description: The post does not exist
       tags:
         - api
     patch:
-      operationId: Частичное обновление публикации
+      operationId: Partially update a post
       description: >-
-        Частичное обновление публикации по id. Обновить публикацию может только
-        автор публикации. Анонимные запросы запрещены.
+        Partially update a post by id. Only the author of the post can update
+        it. Anonymous requests are not allowed.
       parameters:
         - name: id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
       requestBody:
@@ -212,83 +211,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
-          description: Удачное выполнение запроса
+          description: Successful request
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '403':
           content:
             application/json:
               examples:
                 '403':
                   value:
-                    detail: У вас недостаточно прав для выполнения данного действия.
-          description: Попытка изменения чужого контента
+                    detail: You do not have permission to perform this action.
+          description: Attempt to change another user's content
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
-          description: Попытка изменения несуществующей публикации
+                    detail: Not found.
+          description: The post does not exist
       tags:
         - api
     delete:
-      operationId: Удаление публикации
+      operationId: Delete a post
       description: >-
-        Удаление публикации по id. Удалить публикацию может только автор
-        публикации. Анонимные запросы запрещены.
+        Delete a post by id. Only the author of the post can delete it.
+        Anonymous requests are not allowed.
       parameters:
         - name: id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
       responses:
         '204':
-          description: Удачное выполнение запроса
+          description: Successful request
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '403':
           content:
             application/json:
               examples:
                 '403':
                   value:
-                    detail: У вас недостаточно прав для выполнения данного действия.
-          description: Попытка изменения чужого контента
+                    detail: You do not have permission to perform this action.
+          description: Attempt to change another user's content
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
-          description: Попытка удаления несуществующей публикации
+                    detail: Not found.
+          description: The post does not exist
       tags:
         - api
   '/api/v1/posts/{post_id}/comments/':
     get:
-      operationId: Получение комментариев
-      description: Получение всех комментариев к публикации.
+      operationId: Get comments
+      description: Get all comments to a post.
       parameters:
         - name: post_id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
       responses:
@@ -299,7 +298,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Comment'
-          description: Удачное выполнение запроса
+          description: Successful request
         '404':
           content:
             application/json:
@@ -307,19 +306,19 @@ paths:
                 '404':
                   value:
                     {
-                    "detail": "Страница не найдена."
+                    "detail": "Not found."
                     }
-          description: Получение списка комментариев к несуществующей публикации
+          description: The post does not exist
       tags:
         - api
     post:
-      operationId: Добавление комментария
-      description: Добавление нового комментария к публикации. Анонимные запросы запрещены.
+      operationId: Add a comment
+      description: Add a comment to a post. Anonymous requests are not allowed.
       parameters:
         - name: post_id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
       requestBody:
@@ -339,7 +338,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -347,41 +346,41 @@ paths:
                 '400':
                   value:
                     text:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
-          description: Попытка добавить комментарий к несуществующей публикации
+                    detail: Not found.
+          description: The post does not exist
       tags:
         - api
   '/api/v1/posts/{post_id}/comments/{id}/':
     get:
-      operationId: Получение комментария
-      description: Получение комментария к публикации по id.
+      operationId: Get a comment
+      description: Get a comment by id.
       parameters:
         - name: post_id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
         - name: id
           in: path
           required: true
-          description: id комментария
+          description: comment id
           schema:
             type: integer
       responses:
@@ -390,35 +389,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-          description: Удачное выполнение запроса
+          description: Successful request
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
+                    detail: Not found.
           description: >-
-            Попытка запросить несуществующий комментарий или к несуществующей
-            публикации
+            The comment or the post does not exist
       tags:
         - api
     put:
-      operationId: Обновление комментария
+      operationId: Update a comment
       description: >-
-        Обновление комментария к публикации по id. Обновить комментарий может
-        только автор комментария. Анонимные запросы запрещены.
+        Update a comment by id. Only the author of the comment can update it.
+        Anonymous requests are not allowed.
       parameters:
         - name: post_id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
         - name: id
           in: path
           required: true
-          description: id комментария
+          description: comment id
           schema:
             type: integer
       requestBody:
@@ -438,7 +436,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -446,52 +444,51 @@ paths:
                 '400':
                   value:
                     text:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '403':
           content:
             application/json:
               examples:
                 '403':
                   value:
-                    detail: У вас недостаточно прав для выполнения данного действия.
-          description: Попытка изменения чужого контента
+                    detail: You do not have permission to perform this action.
+          description: Attempt to change another user's content
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
+                    detail: Not found.
           description: >-
-            Попытка изменить несуществующий комментарий или к несуществующей
-            публикации
+            The comment or the post does not exist
       tags:
         - api
     patch:
-      operationId: Частичное обновление комментария
+      operationId: Partially update a comment
       description: >-
-        Частичное обновление комментария к публикации по id. Обновить
-        комментарий может только автор комментария. Анонимные запросы запрещены.
+        Partially update a comment by id. Only the author of the comment can
+        update it. Anonymous requests are not allowed.
       parameters:
         - name: post_id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
         - name: id
           in: path
           required: true
-          description: id комментария
+          description: comment id
           schema:
             type: integer
       requestBody:
@@ -511,88 +508,86 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comment'
-          description: Удачное выполнение запроса
+          description: Successful request
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '403':
           content:
             application/json:
               examples:
                 '403':
                   value:
-                    detail: У вас недостаточно прав для выполнения данного действия.
-          description: Попытка изменения чужого контента
+                    detail: You do not have permission to perform this action.
+          description: Attempt to change another user's content
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
+                    detail: Not found.
           description: >-
-            Попытка изменить несуществующий комментарий или к несуществующей
-            публикации
+            The comment or the post does not exist
       tags:
         - api
     delete:
-      operationId: Удаление комментария
+      operationId: Delete a comment
       description: >-
-        Удаление комментария к публикации по id. Обновить комментарий может
-        только автор комментария. Анонимные запросы запрещены.
+        Delete a comment by id. Only the author of the comment can delete it.
+        Anonymous requests are not allowed.
       parameters:
         - name: post_id
           in: path
           required: true
-          description: id публикации
+          description: post id
           schema:
             type: integer
         - name: id
           in: path
           required: true
-          description: id комментария
+          description: comment id
           schema:
             type: integer
       responses:
         '204':
-          description: Удачное выполнение запроса
+          description: Successful request
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
         '403':
           content:
             application/json:
               examples:
                 '403':
                   value:
-                    detail: У вас недостаточно прав для выполнения данного действия.
-          description: Попытка изменения чужого контента
+                    detail: You do not have permission to perform this action.
+          description: Attempt to change another user's content
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
+                    detail: Not found.
           description: >-
-            Попытка удалить несуществующий комментарий или к несуществующей
-            публикации
+            The comment or the post does not exist
       tags:
         - api
   /api/v1/groups/:
     get:
-      operationId: Список сообществ
-      description: Получение списка доступных сообществ.
+      operationId: List groups
+      description: Get the list of groups.
       parameters: []
       responses:
         '200':
@@ -602,18 +597,18 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Group'
-          description: Удачное выполнение запроса
+          description: Successful request
       tags:
         - api
   '/api/v1/groups/{id}/':
     get:
-      operationId: Информация о сообществе
-      description: Получение информации о сообществе по id.
+      operationId: Get a group
+      description: Get a group by id.
       parameters:
         - name: id
           in: path
           required: true
-          description: id сообщества
+          description: group id
           schema:
             type: integer
       responses:
@@ -622,28 +617,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Group'
-          description: Удачное выполнение запроса
+          description: Successful request
         '404':
           content:
             application/json:
               examples:
                 '404':
                   value:
-                    detail: Страница не найдена.
-          description: Попытка запроса несуществующего сообщества
+                    detail: Not found.
+          description: The group does not exist
       tags:
         - api
   /api/v1/follow/:
     get:
-      operationId: Подписки
+      operationId: List follows
       description: >-
-        Возвращает все подписки пользователя, сделавшего запрос. Анонимные запросы запрещены.
+        Returns all users the current user follows. Anonymous requests are not allowed.
       parameters:
         - name: search
           required: false
           in: query
           description: >-
-            Возможен поиск по подпискам по параметру search
+            Search by username with the search parameter
           schema:
             type: string
       responses:
@@ -654,22 +649,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Follow'
-          description: Удачное выполнение запроса
+          description: Successful request
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
       tags:
         - api
     post:
-      operationId: Подписка
+      operationId: Follow a user
       description: >-
-        Подписка пользователя от имени которого сделан запрос на пользователя
-        переданного в теле запроса. Анонимные запросы запрещены.
+        Follow the user passed in the request body. Anonymous requests are
+        not allowed.
       parameters: []
       requestBody:
         content:
@@ -688,7 +683,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Follow'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -696,32 +691,31 @@ paths:
                 '400':
                   value:
                     following:
-                      - Обязательное поле.
-                Пользователь не существует:
+                      - This field is required.
+                User does not exist:
                   value:
                     following:
-                      - Объект с username=... не существует.
-                Подписка на себя:
+                      - Object with username=... does not exist.
+                Following yourself:
                   value:
                     following:
-                      - Нельзя подписаться на самого себя!
+                      - You cannot follow yourself.
           description: >-
-            Отсутствует обязательное поле в теле запроса или оно не
-            соответствует требованиям
+            A required field is missing or invalid
         '401':
           content:
             application/json:
               examples:
                 '401':
                   value:
-                    detail: Учетные данные не были предоставлены.
-          description: Запрос от имени анонимного пользователя
+                    detail: Authentication credentials were not provided.
+          description: Request from an anonymous user
       tags:
         - api
   /api/v1/jwt/create/:
     post:
-      operationId: Получить JWT-токен
-      description: Получение JWT-токена.
+      operationId: Get a JWT token
+      description: Get a JWT token pair.
       parameters: []
       requestBody:
         content:
@@ -740,7 +734,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Token'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -748,10 +742,10 @@ paths:
                 '400':
                   value:
                     username:
-                      - Обязательное поле.
+                      - This field is required.
                     password:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
@@ -759,13 +753,13 @@ paths:
                 '401':
                   value:
                     detail: No active account found with the given credentials
-          description: Переданная учетная запись не существует
+          description: The account does not exist
       tags:
         - api
   /api/v1/jwt/refresh/:
     post:
-      operationId: Обновить JWT-токен
-      description: Обновление JWT-токена.
+      operationId: Refresh a JWT token
+      description: Refresh the access token.
       parameters: []
       requestBody:
         content:
@@ -784,7 +778,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenRefresh2'
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -792,8 +786,8 @@ paths:
                 '400':
                   value:
                     refresh:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
@@ -802,13 +796,13 @@ paths:
                   value:
                     detail: Token is invalid or expired
                     code: token_not_valid
-          description: Передан невалидный токен
+          description: Invalid token
       tags:
         - api
   /api/v1/jwt/verify/:
     post:
-      operationId: Проверить JWT-токен
-      description: Проверка JWT-токена.
+      operationId: Verify a JWT token
+      description: Verify a JWT token.
       parameters: []
       requestBody:
         content:
@@ -823,7 +817,7 @@ paths:
               $ref: '#/components/schemas/TokenVerify'
       responses:
         '200':
-          description: Удачное выполнение запроса
+          description: Successful request
         '400':
           content:
             application/json:
@@ -831,8 +825,8 @@ paths:
                 '400':
                   value:
                     token:
-                      - Обязательное поле.
-          description: Отсутствует обязательное поле в теле запроса
+                      - This field is required.
+          description: A required field is missing
         '401':
           content:
             application/json:
@@ -841,7 +835,7 @@ paths:
                   value:
                     detail: Token is invalid or expired
                     code: token_not_valid
-          description: Передан невалидный токен
+          description: Invalid token
       tags:
         - api
 components:
@@ -851,15 +845,15 @@ components:
       properties:
         id:
           type: integer
-          title: id публикации
+          title: post id
           readOnly: true
         author:
           type: string
-          title: username пользователя
+          title: username of the user
           readOnly: true
         text:
           type: string
-          title: текст публикации
+          title: post text
         pub_date:
           type: string
           format: date-time
@@ -870,7 +864,7 @@ components:
           nullable: true
         group:
           type: integer
-          title: id сообщества
+          title: group id
           nullable: true
       required:
         - text
@@ -879,15 +873,15 @@ components:
       properties:
         id:
           type: integer
-          title: id публикации
+          title: post id
           readOnly: true
         author:
           type: string
-          title: username пользователя
+          title: username of the user
           readOnly: true
         text:
           type: string
-          title: текст публикации
+          title: post text
         pub_date:
           type: string
           format: date-time
@@ -898,29 +892,29 @@ components:
           nullable: true
         group:
           type: integer
-          title: id сообщества
+          title: group id
           nullable: true
     Comment:
       type: object
       properties:
         id:
           type: integer
-          title: id комментария
+          title: comment id
           readOnly: true
         author:
           type: string
-          title: username пользователя
+          title: username of the user
           readOnly: true
         text:
           type: string
-          title: текст комментария
+          title: comment text
         created:
           type: string
           format: date-time
           readOnly: true
         post:
           type: integer
-          title: id публикации
+          title: post id
           readOnly: true
       required:
         - text
@@ -948,7 +942,7 @@ components:
       properties:
         user:
           type: string
-          title: username владелец токена
+          title: username of the token owner
           readOnly: true
         following:
           type: string
@@ -967,15 +961,15 @@ components:
         - username
         - password
     Token:
-      title: Токен
+      title: Token
       type: object
       properties:
         refresh:
           type: string
-          title: refresh токен
+          title: refresh token
         access:
           type: string
-          title: access токен
+          title: access token
     TokenRefresh:
       type: object
       properties:

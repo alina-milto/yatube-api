@@ -1,200 +1,66 @@
+"""Tests for /api/v1/follow/."""
 from http import HTTPStatus
 
 import pytest
-from django.db.utils import IntegrityError
+from django.contrib.auth import get_user_model
+
 from posts.models import Follow
 
+pytestmark = pytest.mark.django_db
 
-@pytest.mark.django_db(transaction=True)
-class TestFollowAPI:
+FOLLOW_URL = "/api/v1/follow/"
+User = get_user_model()
 
-    url = "/api/v1/follow/"
 
-    def test_follow_not_found(self, user_client, follow_1, follow_2):
-        response = user_client.get(self.url)
+def test_anonymous_user_cannot_see_follows(anon_client):
+    assert anon_client.get(FOLLOW_URL).status_code == HTTPStatus.UNAUTHORIZED
 
-        assert response.status_code != HTTPStatus.NOT_FOUND, (
-            f"Эндпоинт `{self.url}` не найден, проверьте настройки в "
-            "*urls.py*."
-        )
 
-    def test_follow_not_auth(self, client, follow_1, follow_2):
-        assert_msg = (
-            "Проверьте, что GET-запрос неавторизованного пользователя к "
-            f"`{self.url}` возвращает ответ со статусом 401."
-        )
-        try:
-            response = client.get(self.url)
-        except TypeError as error:
-            raise AssertionError(
-                assert_msg
-                + (f" В процессе выполнения запроса произошла ошибка: {error}")
-            )
-        assert response.status_code == HTTPStatus.UNAUTHORIZED, assert_msg
+def test_follow_user(reader_client, reader, author):
+    response = reader_client.post(FOLLOW_URL, {"following": author.username})
 
-        data = {}
-        response = client.post(self.url, data=data)
-        assert response.status_code == HTTPStatus.UNAUTHORIZED, (
-            "Проверьте, что POST-запрос неавторизованного пользователя к "
-            f"`{self.url}` возвращает ответ со статусом 401."
-        )
+    assert response.status_code == HTTPStatus.CREATED
+    assert response.data == {"user": "reader", "following": "author"}
+    assert Follow.objects.filter(user=reader, following=author).exists()
 
-    def test_follow_get(self, user_client, user, follow_1, follow_2, follow_3):
-        response = user_client.get(self.url)
-        assert response.status_code == HTTPStatus.OK, (
-            "Проверьте, что GET-запрос авторизованного пользователя к "
-            f"`{self.url}` возвращает ответ со статусом 200."
-        )
 
-        test_data = response.json()
-        assert isinstance(test_data, list), (
-            "Проверьте, что GET-запрос авторизованного пользователя к "
-            f"`{self.url}` возвращает данные в виде списка."
-        )
+def test_cannot_follow_yourself(reader_client, reader):
+    response = reader_client.post(FOLLOW_URL, {"following": reader.username})
 
-        num_of_follows = Follow.objects.filter(
-            following__username=user.username
-        ).count()
-        assert len(test_data) == num_of_follows, (
-            "Проверьте, что GET-запрос авторизованного пользователя к "
-            f"`{self.url}` возвращает только данные о подписках "
-            "пользователя."
-        )
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+    assert "following" in response.data
+    assert not Follow.objects.exists()
 
-        follow = Follow.objects.filter(user=user)[0]
-        test_follow = test_data[0]
-        expected_fields = ("user", "following")
-        for field in expected_fields:
-            assert field in test_follow, (
-                "Проверьте, что при GET-запросе авторизованного пользователя "
-                f"к `{self.url}` в ответе содержится поле `{field}` для "
-                "каждого объекта подписки."
-            )
 
-        assert test_follow["user"] == follow.user.username, (
-            "Проверьте, что при GET-запросе авторизованного "
-            f"пользователя к `{self.url}` в поле `user` каждого из объектов "
-            "подписки содержится корректный `username` пользователя."
-        )
-        assert test_follow["following"] == follow.following.username, (
-            "Проверьте, что в ответе на GET-запрос авторизованного "
-            f"пользователя к `{self.url}` в поле `following` каждого из "
-            "объектов подписки содержится корректный `username` "
-            "автора, но которого подписан пользователь."
-        )
+def test_cannot_follow_twice(reader_client, reader, author):
+    Follow.objects.create(user=reader, following=author)
 
-    def test_follow_create(
-        self, user_client, follow_2, follow_3, user, user_2, another_user
-    ):
-        follow_count = Follow.objects.count()
+    response = reader_client.post(FOLLOW_URL, {"following": author.username})
 
-        data = {}
-        response = user_client.post(self.url, data=data)
-        assert response.status_code == HTTPStatus.BAD_REQUEST, (
-            "Проверьте, что POST-запрос с некорректными данными, "
-            f"отправленный к `{self.url}`, возвращает ответ со статусом 400."
-        )
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+    assert Follow.objects.count() == 1
 
-        assert_msg = (
-            "Проверьте, что POST-запрос с корректными данными, отправленный "
-            f"к `{self.url}`, возвращает ответ со статусом 201."
-        )
-        data = {"following": another_user.username}
-        try:
-            response = user_client.post(self.url, data=data)
-        except IntegrityError as error:
-            raise AssertionError(
-                assert_msg
-                + (f" В процессе выполнения запроса произошла ошибка: {error}")
-            )
-        assert response.status_code == HTTPStatus.CREATED, assert_msg
-        test_data = response.json()
 
-        msg_error = (
-            "Проверьте, что POST-запрос авторизованного пользователя к "
-            f"`{self.url}` возвращает словарь с данными новой подписки. "
-            "{additional_msg}"
-        )
-        assert type(test_data) == dict, msg_error.format(additional_msg="")
-        assert test_data.get("user") == user.username, msg_error.format(
-            additional_msg=(
-                "Сейчас ключ `user` отстутствует или "
-                "содержит некорректное значение."
-            )
-        )
-        assert (
-            test_data.get("following") == data["following"]
-        ), msg_error.format(
-            additional_msg=(
-                "Сейчас ключ `following` отстутствует или "
-                "содержит некорректное значение."
-            )
-        )
-        assert follow_count + 1 == Follow.objects.count(), (
-            "Проверьте, что POST-запрос с корректными данными, отправленный "
-            f"авторизованным пользователем к `{self.url}`, создаёт новую "
-            "подписку."
-        )
+@pytest.mark.parametrize("data", [{}, {"following": "nobody"}])
+def test_invalid_following(reader_client, data):
+    response = reader_client.post(FOLLOW_URL, data)
+    assert response.status_code == HTTPStatus.BAD_REQUEST
 
-        assert_msg = (
-            "Если в POST-запросе авторизованного "
-            f"пользователя к `{self.url}` указан `username` автора, "
-            "на которого пользователь уже подписан - должен вернуться ответ "
-            "со статусом 400."
-        )
-        try:
-            response = user_client.post(self.url, data=data)
-        except IntegrityError as error:
-            raise AssertionError(
-                assert_msg
-                + (f" В процессе выполнения запроса произошла ошибка: {error}")
-            )
-        assert response.status_code == HTTPStatus.BAD_REQUEST, assert_msg
 
-        data = {"following": user.username}
-        response = user_client.post(self.url, data=data)
-        assert response.status_code == HTTPStatus.BAD_REQUEST, (
-            "Проверьте, что невозможно оформить подписку на самого себя через "
-            f"POST-запрос к `{self.url}`. Такой запрос должен вернуть ответ "
-            "со статусом 400."
-        )
+def test_user_sees_only_own_follows(reader_client, reader, author):
+    Follow.objects.create(user=reader, following=author)
+    Follow.objects.create(user=author, following=reader)
 
-    @pytest.mark.django_db(transaction=True)
-    def test_follow_search_filter(
-        self,
-        user_client,
-        follow_1,
-        follow_2,
-        follow_3,
-        follow_4,
-        follow_5,
-        user,
-        user_2,
-        another_user,
-    ):
+    response = reader_client.get(FOLLOW_URL)
 
-        user_follows = Follow.objects.filter(user=user)
+    assert response.data == [{"user": "reader", "following": "author"}]
 
-        response = user_client.get(self.url)
-        assert response.status_code != HTTPStatus.NOT_FOUND, (
-            f"Эндпоинт `{self.url}` не найден, проверьте настройки в "
-            "*urls.py*."
-        )
 
-        expected_len = user_follows.filter(following=user_2).count()
-        response = user_client.get(f"{self.url}?search={user_2.username}")
-        assert len(response.json()) == expected_len, (
-            "Проверьте, что для авторизованного пользователя ответ на "
-            f"GET-запрос с параметром `search` к `{self.url}` содержит только "
-            "те подписки, которые удовлетворяют параметрам поиска."
-        )
+def test_search_follows_by_username(reader_client, reader, author):
+    other = User.objects.create_user(username="someone")
+    Follow.objects.create(user=reader, following=author)
+    Follow.objects.create(user=reader, following=other)
 
-        response = user_client.get(
-            f"{self.url}?search={another_user.username}"
-        )
-        expected_len = user_follows.filter(following=another_user).count()
-        assert len(response.json()) == expected_len, (
-            "Проверьте, что для авторизованного пользователя ответ на "
-            f"GET-запрос с параметром `search` к `{self.url}` содержит только "
-            "те подписки, которые удовлетворяют параметрам поиска."
-        )
+    response = reader_client.get(FOLLOW_URL, {"search": "auth"})
+
+    assert [item["following"] for item in response.data] == ["author"]

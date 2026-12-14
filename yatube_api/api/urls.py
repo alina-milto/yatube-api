@@ -1,3 +1,4 @@
+"""API routes, version 1."""
 from django.urls import include, path
 from rest_framework_nested import routers
 from rest_framework_simplejwt.views import (
