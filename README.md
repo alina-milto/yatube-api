@@ -1,128 +1,89 @@
-# api_yatube
+# Yatube API
 
-REST API для учебного проекта Yatube: публикации, группы и комментарии.
-Доступ к API защищён токеном (DRF TokenAuthentication).
+[![CI](https://github.com/alina-milto/yatube-api/actions/workflows/main.yml/badge.svg)](https://github.com/alina-milto/yatube-api/actions/workflows/main.yml)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 
-## Стек
-- Python
-- Django
-- Django REST Framework
-- DRF Token Auth
-- Pytest (автотесты)
+REST API for a small blogging platform: users publish posts with images,
+comment on them, join groups and follow other authors. Authentication with
+JWT, interactive documentation with ReDoc.
 
-## Возможности
-- Получение токена по логину/паролю
-- Работа с постами: список, создание, получение по id, обновление, удаление
-- Работа с группами: только чтение (список и получение по id)
-- Работа с комментариями к посту: список, создание, получение по id, обновление, удаление
-- Права доступа:
-  - все эндпоинты (кроме получения токена) доступны только авторизованным пользователям
-  - изменять/удалять посты и комментарии может только автор
+## Highlights
 
-## Структура проекта
+- **JWT authentication** — get, refresh and verify tokens with SimpleJWT.
+- **Ownership rules** — anyone can read; only the author can change or
+  delete a post or a comment.
+- **Nested routes** — comments live under their post:
+  `/api/v1/posts/{post_id}/comments/`.
+- **Follows with search** — follow other users, search your follows by
+  username; following yourself or the same user twice is blocked both in
+  the API and by database constraints.
+- **No N+1 queries** — authors are loaded together with posts, checked by
+  a test.
+- **Limit/offset pagination** for the post list.
+- **CI** — flake8, a missing-migrations check and pytest on every pull
+  request.
 
-```text
-api-yatube/
-├─ api/
-│  ├─ serializers.py
-│  ├─ urls.py
-│  └─ views.py
-├─ posts/
-│  └─ models.py
-├─ tests/
-│  └─ ...
-├─ yatube_api/
-│  ├─ settings.py
-│  └─ urls.py
-├─ manage.py
-└─ README.md
-```
+## Tech stack
 
-## Установка и запуск
+Python 3.13 · Django 5.2 · Django REST Framework · SimpleJWT ·
+drf-nested-routers · SQLite · pytest · GitHub Actions
 
-### 1) Клонирование и виртуальное окружение
+## Run locally
+
 ```bash
-git clone https://github.com/azulqilin/api-yatube.git
-cd api-yatube
+git clone https://github.com/alina-milto/yatube-api.git
+cd yatube-api
 python -m venv venv
-```
-Windows:
-```bash
-venv\Scripts\activate
-```
-
-Linux/macOS:
-```bash
-source venv/bin/activate
-```
-### 2) Установка зависимостей
-```bash
+source venv/bin/activate        # Windows: source venv/Scripts/activate
 pip install -r requirements.txt
-```
-### 3) Миграции
-```bash
+cp .env.example .env
+cd yatube_api
 python manage.py migrate
-```
-### 4) Создание суперпользователя
-```bash
 python manage.py createsuperuser
-```
-### 5) Запуск сервера
-```bash
 python manage.py runserver
 ```
 
-## Эндпоинты
+- API documentation: http://127.0.0.1:8000/redoc/
+- Admin site (groups are created here): http://127.0.0.1:8000/admin/
 
-### Posts
-- **GET** `/api/v1/posts/` — список постов
-- **POST** `/api/v1/posts/` — создать пост *(author проставляется автоматически)*
-- **GET** `/api/v1/posts/{id}/` — получить пост
-- **PUT / PATCH** `/api/v1/posts/{id}/` — обновить пост *(только автор)*
-- **DELETE** `/api/v1/posts/{id}/` — удалить пост *(только автор)*
+## Tests
 
-### Groups (только чтение)
-- **GET** `/api/v1/groups/` — список групп
-- **GET** `/api/v1/groups/{id}/` — получить группу
-
-### Comments (вложенные)
-- **GET** `/api/v1/posts/{post_id}/comments/` — список комментариев к посту
-- **POST** `/api/v1/posts/{post_id}/comments/` — создать комментарий *(author/post проставляются автоматически)*
-- **GET** `/api/v1/posts/{post_id}/comments/{id}/` — получить комментарий
-- **PUT / PATCH** `/api/v1/posts/{post_id}/comments/{id}/` — обновить комментарий *(только автор)*
-- **DELETE** `/api/v1/posts/{post_id}/comments/{id}/` — удалить комментарий *(только автор)*
-
-## Формат данных (пример)
-
-### Пример ответа поста
-```json
-{
-  "id": 1,
-  "text": "Текст поста",
-  "pub_date": "2026-01-15T19:02:04.658265Z",
-  "author": "username",
-  "image": null,
-  "group": null
-}
-```
-### Пример ответа комментария
-```json
-{
-  "id": 1,
-  "text": "Текст комментария",
-  "author": "username",
-  "created": "2026-01-15T22:54:02.451874Z",
-  "post": 1
-}
-```
-## Тестирование
-
-Запуск автотестов:
 ```bash
+pip install -r requirements-dev.txt
 pytest
 ```
 
-## Автор
-Алина Мильто
-🔗 [GitHub](https://github.com/azulqilin)
-📧 azul.qilin@gmail.com
+## API
+
+Read requests are open to everyone; all other requests need the header
+`Authorization: Bearer <access_token>`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/v1/jwt/create/` | Get access and refresh tokens |
+| POST | `/api/v1/jwt/refresh/` | Refresh the access token |
+| POST | `/api/v1/jwt/verify/` | Verify a token |
+| GET, POST | `/api/v1/posts/` | List posts (`?limit=&offset=`), create a post |
+| GET, PUT, PATCH, DELETE | `/api/v1/posts/{id}/` | View a post; change or delete your own |
+| GET, POST | `/api/v1/posts/{post_id}/comments/` | List and add comments |
+| GET, PUT, PATCH, DELETE | `/api/v1/posts/{post_id}/comments/{id}/` | View a comment; change or delete your own |
+| GET | `/api/v1/groups/`, `/api/v1/groups/{id}/` | List groups, view a group |
+| GET, POST | `/api/v1/follow/` | Your follows (`?search=`), follow a user |
+
+Example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/follow/ \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{"following": "leo"}'
+```
+
+```json
+{"user": "alina", "following": "leo"}
+```
+
+## Author
+
+Alina Milto — [GitHub](https://github.com/alina-milto)
