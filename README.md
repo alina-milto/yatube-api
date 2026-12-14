@@ -5,8 +5,13 @@
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 
 REST API for a small blogging platform: users publish posts with images,
-comment on them, join groups and follow other authors. Authentication with
-JWT, interactive documentation with ReDoc.
+comment on them, post to topic groups and follow other authors.
+Authentication with JWT, interactive documentation with ReDoc.
+
+> The starter project (post and comment models) and the API specification
+> were provided by Yandex Practicum. My part is the REST API: serializers,
+> viewsets, permissions, routes and JWT setup, the Group and Follow models,
+> plus the later fixes, tests and CI.
 
 ## Highlights
 
