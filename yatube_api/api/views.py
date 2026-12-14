@@ -1,3 +1,4 @@
+"""API views for posts, comments, groups and follows."""
 from django.shortcuts import get_object_or_404
 from rest_framework import filters, mixins, viewsets
 from rest_framework.pagination import LimitOffsetPagination
@@ -17,11 +18,15 @@ from .serializers import (
 
 
 class GroupViewSet(viewsets.ReadOnlyModelViewSet):
+    """Read-only list of groups; groups are created in the admin."""
+
     queryset = Group.objects.all()
     serializer_class = GroupSerializer
 
 
 class PostViewSet(viewsets.ModelViewSet):
+    """CRUD for posts; only the author can change or delete a post."""
+
     queryset = Post.objects.select_related("author")
     serializer_class = PostSerializer
     permission_classes = (IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly)
@@ -32,10 +37,13 @@ class PostViewSet(viewsets.ModelViewSet):
 
 
 class CommentViewSet(viewsets.ModelViewSet):
+    """CRUD for comments of one post."""
+
     serializer_class = CommentSerializer
     permission_classes = (IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly)
 
     def get_post(self):
+        """Return the post from the URL or raise 404."""
         return get_object_or_404(Post, id=self.kwargs["post_pk"])
 
     def get_queryset(self):
@@ -51,6 +59,8 @@ class FollowViewSet(
     mixins.CreateModelMixin,
     viewsets.GenericViewSet,
 ):
+    """List and create follows of the current user."""
+
     serializer_class = FollowSerializer
     permission_classes = (IsAuthenticated,)
     search_fields = ("following__username",)

@@ -1,3 +1,4 @@
+"""Database models of Yatube."""
 from django.contrib.auth import get_user_model
 from django.db import models
 
@@ -7,6 +8,8 @@ STR_LENGTH = 30
 
 
 class Group(models.Model):
+    """A community that posts can belong to."""
+
     title = models.CharField("title", max_length=200)
     slug = models.SlugField("slug", unique=True)
     description = models.TextField("description")
@@ -19,6 +22,8 @@ class Group(models.Model):
 
 
 class Post(models.Model):
+    """A user's post with optional image and group."""
+
     text = models.TextField("text")
     pub_date = models.DateTimeField("publication date", auto_now_add=True)
     author = models.ForeignKey(
@@ -43,6 +48,8 @@ class Post(models.Model):
 
 
 class Comment(models.Model):
+    """A comment to a post."""
+
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="comments"
     )
@@ -62,6 +69,8 @@ class Comment(models.Model):
 
 
 class Follow(models.Model):
+    """``user`` follows ``following``."""
+
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="follows"
     )

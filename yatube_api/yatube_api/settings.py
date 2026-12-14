@@ -1,3 +1,4 @@
+"""Django settings for the Yatube API."""
 import os
 from datetime import timedelta
 from pathlib import Path
